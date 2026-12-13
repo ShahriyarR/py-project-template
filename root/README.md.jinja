@@ -1,4 +1,6 @@
-{{ description }}
+# {{ project_name }}
+
+{{ description or "A Python project." }}
 
 ## Requirements
 
@@ -60,7 +62,6 @@ tests/
 {% endif %}- **GitHub Actions** runs quality and tests (3.13/3.14/3.15){% if pre_commit_hooks %} plus pre-commit{% endif %}{% if docker_integration %} and Docker{% endif %} jobs.
 {% if docker_integration %}- **Docker** uses a multi-stage build with `uv` and a slim runtime image.
 {% endif %}
-
 ## Versioning
 
 The version lives in `pyproject.toml`. `{{ package_name }}.__version__` reads it
@@ -76,7 +77,6 @@ The generated `.github/workflows/ci.yml` runs:
 {% if pre_commit_hooks %}- pre-commit hooks.
 {% endif %}{% if docker_integration %}- a Docker image build.
 {% endif %}
-
 ## License
 
 MIT.

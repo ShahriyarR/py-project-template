@@ -42,6 +42,12 @@
    recorded.
 4. Commit signing failed without a TTY. Harness commits use `--no-gpg-sign`.
 
+## Re-verification
+
+After polishing the generated README rendering (title/description fallback and
+Jinja whitespace), both option matrices were generated and the full sensor suite
+passed again.
+
 ## Conclusion
 
 The feature converged under the correctness gate. The template now generates a

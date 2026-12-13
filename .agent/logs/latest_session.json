@@ -1,0 +1,13 @@
+{
+  "session": "2026-12-13-modernize-toolchain",
+  "probe_script_run_before_edit": true,
+  "tools_dir_queried_first": true,
+  "plan_commit_before_source_commit": false,
+  "test_commit_follows_source": false,
+  "full_suite_passed": false,
+  "dependency_verified_before_exec": true,
+  "git_pull_before_each_edit": true,
+  "human_approval_recorded": true,
+  "failure_attribution_logged": false,
+  "notes": "Approach A (full uv reset), Python 3.13+ baseline, approved by user on 2026-12-13."
+}

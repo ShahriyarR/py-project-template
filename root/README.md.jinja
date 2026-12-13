@@ -8,6 +8,13 @@
 - Python 3.13+ (uv can install it)
 - Optional: GNU Make, Docker
 
+If your shell exports `UV_INDEX` for a private registry, override it for
+commands that should use PyPI:
+
+```console
+UV_INDEX=https://pypi.org/simple uv sync
+```
+
 ## Quick start
 
 ```console

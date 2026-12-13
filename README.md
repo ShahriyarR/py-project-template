@@ -24,6 +24,24 @@ Generated projects target **Python 3.13+**, with CI covering 3.13, 3.14, and
 
 `uv` can install Copier on demand, so a separate Copier install is not required.
 
+### Private package indexes
+
+`uvx` installs Copier into an ephemeral environment and honors `UV_INDEX`. If
+your shell exports a private index that is unreachable, point this invocation at
+PyPI:
+
+```console
+UV_INDEX=https://pypi.org/simple uvx copier copy --trust https://github.com/ShahriyarR/py-project-template.git py-remove-me
+```
+
+To ignore the variable entirely:
+
+```console
+env -u UV_INDEX uvx copier copy --trust https://github.com/ShahriyarR/py-project-template.git py-remove-me
+```
+
+The template tasks (`uv lock` and `uv sync`) inherit the same override.
+
 ## Create a project
 
 From the parent directory of the project you want to create:

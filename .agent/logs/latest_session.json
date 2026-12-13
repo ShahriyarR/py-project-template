@@ -11,5 +11,7 @@
   "failure_attribution_logged": true,
   "push_approved": true,
   "pushed": true,
-  "notes": "Approach A (full uv reset), Python 3.13+ baseline. Verified default and all-options-off generation, uv sync, Ruff, format, strict mypy, pytest+coverage, bandit, pip-audit, uv build, wheel/console smoke test, pre-commit, Make targets, YAML/TOML parsing, and Python 3.14/3.15 tests. Docker build not executed because the local daemon is unavailable; CI covers it. Pushed to origin/main via SSH after explicit user approval."
+  "identity_rewrite_approved": true,
+  "history_rewritten": true,
+  "notes": "Approach A (full uv reset), Python 3.13+ baseline. Verified default and all-options-off generation, uv sync, Ruff, format, strict mypy, pytest+coverage, bandit, pip-audit, uv build, wheel/console smoke test, pre-commit, Make targets, YAML/TOML parsing, and Python 3.14/3.15 tests. Docker build not executed because the local daemon is unavailable; CI covers it. Pushed to origin/main via SSH after explicit user approval. Author/committer identity rewritten to Shahriyar Rzayev <rzayev.sehriyar@gmail.com>; force-pushed main."
 }

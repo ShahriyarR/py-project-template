@@ -8,5 +8,7 @@
 - **Permission tier:** Full-Access for dependency and tooling changes, limited to
   this repository and temporary generated projects.
 - **Durability:** Persistent for the `modernize-toolchain` feature.
-- **Explicitly not approved:** pushing to a remote, publishing packages,
-  deploying, rewriting shared git history.
+- **Push approval:** 2026-12-13, explicit user request ("push"). Pushed `main`
+  to `origin` (`ShahriyarR/py-project-template`) via SSH.
+- **Not approved:** publishing packages, deploying, rewriting shared git
+  history.

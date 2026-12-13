@@ -1,28 +1,84 @@
-{{description}}
+{{ description }}
 
+## Requirements
 
-## Setup
-### Project dependencies:
- * Python {{ python_version }}
- * [GNU make](https://www.gnu.org/software/make/)
- * [Virtualenv](https://virtualenv.pypa.io/en/latest/)
+- [uv](https://docs.astral.sh/uv/) `>= 0.13`
+- Python 3.13+ (uv can install it)
+- Optional: GNU Make, Docker
 
-Create virtualenv in the project root directory named ".venv"
+## Quick start
 
-### Commands
+```console
+uv sync --all-groups
+uv run {{ project_name }}
+uv run pytest
+```
 
-`make install-flit`
+## Commands
 
-`make install-dev`
+| Command | Purpose |
+| --- | --- |
+| `uv sync --all-groups` | Create/update `.venv` from `uv.lock` |
+| `uv run {{ project_name }}` | Run the console script |
+| `uv add <package>` | Add a runtime dependency |
+| `uv add --dev <package>` | Add a development dependency |
+| `uv lock --upgrade` | Upgrade locked versions |
+| `uv run ruff check --fix .` | Lint and auto-fix |
+| `uv run ruff format .` | Format |
+| `uv run mypy` | Type-check in strict mode |
+| `uv run pytest -m "not slow and not integration"` | Fast tests |
+| `uv run pytest --cov` | Tests with coverage |
+| `uv run bandit -r src` | Security scan |
+| `uv run pip-audit` | Dependency audit |
+| `uv build` | Build wheel and sdist |
 
-`make run` or `make test`
+The `Makefile` wraps the same commands: `make sync`, `make format`, `make lint`,
+`make type-check`, `make test`, `make test-cov`, `make security`, `make build`,
+`make run`{% if pre_commit_hooks %}, `make pre-commit`{% endif %}.
 
+## Layout
 
-## Flow
+```text
+src/{{ package_name }}/
+├── configurator/settings/base.py
+├── domain/
+├── entrypoints/main.py
+├── service/
+├── utils/
+├── __init__.py
+└── py.typed
+tests/
+```
 
+## Tooling
 
-## Current limitations & future improvements
+- **uv** manages Python versions, the virtual environment, dependencies, the
+  lockfile, and builds (`uv_build`).
+- **Ruff** replaces black, isort, autoflake, and flake8.
+- **mypy** runs in strict mode.
+{% if pre_commit_hooks %}- **pre-commit** runs Ruff, mypy, `uv-lock`, and file-hygiene hooks.
+{% endif %}- **GitHub Actions** runs quality and tests (3.13/3.14/3.15){% if pre_commit_hooks %} plus pre-commit{% endif %}{% if docker_integration %} and Docker{% endif %} jobs.
+{% if docker_integration %}- **Docker** uses a multi-stage build with `uv` and a slim runtime image.
+{% endif %}
 
-#### Authors:  [{{ author_full_name | title }}](mailto:{{ author_email }})
+## Versioning
 
+The version lives in `pyproject.toml`. `{{ package_name }}.__version__` reads it
+from installed metadata with `importlib.metadata`, so there is one source of
+truth.
 
+## CI
+
+The generated `.github/workflows/ci.yml` runs:
+
+- Ruff, mypy, bandit, and pip-audit.
+- pytest with coverage on Python 3.13, 3.14, and 3.15.
+{% if pre_commit_hooks %}- pre-commit hooks.
+{% endif %}{% if docker_integration %}- a Docker image build.
+{% endif %}
+
+## License
+
+MIT.
+
+#### Authors: [{{ author_full_name | title }}](mailto:{{ author_email }})

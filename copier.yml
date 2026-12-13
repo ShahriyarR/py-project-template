@@ -1,69 +1,89 @@
 ---
-!include tasks.yml
----
+_min_copier_version: "9.19.1"
+_subdirectory: "root"
 
-_subdirectory: 'root'
-_jinja_extensions:
-    - copier_templates_extensions.TemplateExtensionLoader
-    - extensions/context.py:ContextUpdater
+_exclude:
+  - "~*"
+  - "*.py[co]"
+  - "__pycache__"
+  - ".DS_Store"
+  - ".git"
+  - ".svn"
+  - |
+    {% if not pre_commit_hooks %}
+    /.pre-commit-config.yaml
+    {% endif %}
+  - |
+    {% if not docker_integration %}
+    ci
+    {% endif %}
 
 project_name:
-    type: str
-    help: Project name
-    validator: >-
-        {% if not project_name | regex_search('py-[\w+-]*\w') %}Wrong project name.
-        Please follow template 'py-project-name' {% endif %}
+  type: str
+  help: Project name (PyPI-style, lowercase with hyphens)
+  validator: >-
+    {% if not project_name | regex_search('^[a-z][a-z0-9-]*$') %}
+    Use lowercase letters, digits, and hyphens; start with a letter.
+    {% endif %}
 
 package_name:
-    type: str
-    help: Package name
-    default: '{{ project_name.replace("-", "") }}'
-    validator: >-
-        {% if not package_name | regex_search('py[\w+]*\w') %}
-        Wrong package name. Please follow template 'pypackagename'{% endif %}
+  type: str
+  help: Python package name (the import name)
+  default: "{{ project_name | replace('-', '_') }}"
+  validator: >-
+    {% if not package_name | regex_search('^[a-z_][a-z0-9_]*$') %}
+    Use a valid Python identifier: lowercase letters, digits, underscores.
+    {% endif %}
 
 author_full_name:
-    type: str
-    help: Authors full name
-    validator: >-
-        {% if not author_full_name %}Please fill authors full name{% endif %}
+  type: str
+  help: Author's full name
+  validator: >-
+    {% if not author_full_name %}
+    Please fill in the author's full name.
+    {% endif %}
 
 author_email:
-    type: str
-    help: Authors email
-    default: '{{ author_full_name.replace(" ", ".") + "@gmail.com" }}'
+  type: str
+  help: Author's email
+  default: '{{ author_full_name | replace(" ", ".") | lower }}@gmail.com'
 
 description:
-    type: str
-    help: Project description
-    default: ''
+  type: str
+  help: Project description
+  default: ""
 
 version:
-    type: str
-    help: Project version
-    default: '0.0.1'
-
-virtualenv:
-    type: bool
-    help: Do you want to install virtualenv?
-    default: true
-
----
-!include virtualenv.yml
----
+  type: str
+  help: Project version
+  default: "0.1.0"
 
 pre_commit_hooks:
-    type: bool
-    help: Enable pre-commit hooks?
-    default: true
-
-
----
-!include docker_integration.yml
----
+  type: bool
+  help: Enable pre-commit hooks?
+  default: true
 
 docker_integration:
-    type: bool
-    help: Enable Docker?
-    default: true
+  type: bool
+  help: Enable Docker?
+  default: true
 
+_tasks:
+  - "uv lock"
+  - "uv sync --all-groups"
+  - command: "git init"
+    when: "{{ pre_commit_hooks }}"
+  - command: "uv run pre-commit install"
+    when: "{{ pre_commit_hooks }}"
+
+_message_after_copy: |
+  Project "{{ project_name }}" created.
+
+  Next steps:
+    cd {{ _copier_conf.dst_path }}
+    uv run pytest
+    git init
+    git add -A && git commit -m "Initial commit"
+
+  Add dependencies with: uv add <package>
+  Upgrade locked versions with: uv lock --upgrade

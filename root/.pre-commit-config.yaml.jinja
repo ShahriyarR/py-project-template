@@ -1,30 +1,30 @@
-default_language_version:
-  python: python{{ python_version }}
-
-default_stages: [commit, push]
+default_install_hook_types: [pre-commit, pre-push]
 
 repos:
-  - repo: https://github.com/MarcoGorelli/absolufy-imports
-    rev: v0.3.1
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
     hooks:
-        - id: absolufy-imports
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.13.15
+    hooks:
+      - id: uv-lock
   - repo: local
     hooks:
-      - id: lint
-        name: lint
-        entry: make lint
-        language: system
-        types: [ python ]
-        pass_filenames: false
-      - id: secure
-        name: secure
-        entry: make secure
-        language: system
-        types: [python]
-        pass_filenames: false
-      - id: pytype
-        name: pytype
-        entry: make type-check
+      - id: mypy
+        name: mypy
+        entry: uv run mypy
         language: system
         types: [python]
         pass_filenames: false

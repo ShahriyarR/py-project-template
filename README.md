@@ -1,196 +1,121 @@
 # Python Project Template
 
-Python project structure based on best practices, focused on security, automation and coding style.
+A [Copier](https://copier.readthedocs.io/) template for new Python projects. It
+generates a `src/`-layout package with modern tooling:
+
+- [uv](https://docs.astral.sh/uv/) for Python versions, virtual environments,
+  dependencies, lockfiles, and builds (`uv_build`).
+- [Ruff](https://docs.astral.sh/ruff/) for linting and formatting.
+- [mypy](https://mypy.readthedocs.io/) in strict mode for static typing.
+- [pytest](https://docs.pytest.org/) with coverage and xdist.
+- [pre-commit](https://pre-commit.com/) hooks.
+- [bandit](https://bandit.readthedocs.io/) and
+  [pip-audit](https://pypi.org/project/pip-audit/) for security checks.
+- GitHub Actions CI and a multi-stage uv Docker image.
+
+Generated projects target **Python 3.13+**, with CI covering 3.13, 3.14, and
+3.15.
 
 ## Prerequisites
 
-Python 3.8+
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) `>= 0.13`
+- Python 3.13+ (or let `uv` install it)
+- Optional: GNU Make, Docker
 
-First install [copier](https://pypi.org/project/copier/) and [copier_templates_extensions](https://pypi.org/project/copier-templates-extensions/)
+`uv` can install Copier on demand, so a separate Copier install is not required.
 
-```console
-pip3 install copier
-```
+## Create a project
 
-```console
-pip3 install copier-templates-extensions
-```
-Then of course you need to have [GNU make](https://www.gnu.org/software/make/) installed on your machine.
-
-## How to create the project?
-
-* Go to the root folder where you are going to create the Python project. For eg, for me it is called `~/REPOS/others/`
-`cd ~/REPOS/others/`
-
-* Run copier as (if you prefer clone over SSH):
+From the parent directory of the project you want to create:
 
 ```console
-copier copy --trust git@github.com:ShahriyarR/py-project-template.git py-remove-me
+uvx copier copy --trust https://github.com/ShahriyarR/py-project-template.git py-remove-me
 ```
 
-or
+Or from a local clone:
 
 ```console
-python3 -m copier copy --trust git@github.com:ShahriyarR/py-project-template.git py-remove-me
+uvx copier copy --trust /path/to/py-project-template py-remove-me
 ```
 
-or
-
-* Run copier as (if you prefer clone over HTTPS):
+Answer the prompts:
 
 ```console
-copier copy --trust https://github.com/ShahriyarR/py-project-template.git py-remove-me
+Project name (PyPI-style, lowercase with hyphens): py-remove-me
+Python package name (the import name): py_remove_me
+Author's full name: Ada Lovelace
+Author's email: ada@example.com
+Project description: An awesome project
+Project version: 0.1.0
+Enable pre-commit hooks?: Y/n
+Enable Docker?: Y/n
 ```
 
-or
+Copier writes the project, runs `uv lock`, creates `.venv`, and installs
+pre-commit hooks (when enabled).
+
+## Work in the generated project
 
 ```console
-python3 -m copier copy --trust https://github.com/ShahriyarR/py-project-template.git py-remove-me
+cd py-remove-me
+uv run pytest
+uv run py-remove-me
 ```
 
+Common commands:
 
-* Answer the questions.
+| Command | Purpose |
+| --- | --- |
+| `uv sync --all-groups` | Create/update `.venv` from `uv.lock` |
+| `uv add <package>` | Add a runtime dependency |
+| `uv add --dev <package>` | Add a development dependency |
+| `uv lock --upgrade` | Upgrade locked versions |
+| `uv run ruff check --fix .` | Lint and auto-fix |
+| `uv run ruff format .` | Format |
+| `uv run mypy` | Type-check |
+| `uv run pytest --cov` | Test with coverage |
+| `uv run bandit -r src` | Security scan |
+| `uv run pip-audit` | Audit dependencies |
+| `uv build` | Build wheel and sdist |
 
-> **_NOTE:_**  Please, note that the uppercase options are defaults for Yes/No type prompts.
+The generated `Makefile` provides the same commands as `make sync`, `make lint`,
+`make type-check`, `make test`, `make test-cov`, `make security`, `make build`,
+and `make run`.
+
+## Generated layout
+
+```text
+py-remove-me/
+├── .github/workflows/ci.yml
+├── .pre-commit-config.yaml
+├── .python-version
+├── Makefile
+├── pyproject.toml
+├── uv.lock
+├── ci/Dockerfile
+├── src/py_remove_me/
+│   ├── configurator/settings/base.py
+│   ├── domain/
+│   ├── entrypoints/
+│   ├── service/
+│   ├── utils/
+│   ├── __init__.py
+│   └── py.typed
+└── tests/
+    └── test_main.py
+```
+
+## Test the template itself
 
 ```console
-🎤 Project name
-   py-remove-me
-🎤 Package name
-   pyremoveme
-🎤 Authors full name
-   rzayev sehriyar
-🎤 Authors email
-   rzayev.sehriyar@gmail.com
-🎤 Project description
-   awesome project
-🎤 Project version
-   0.0.1
-🎤 Do you want to install virtualenv?
-   Y/n)
-🎤 Python version.
-   3.10
-🎤 Enable pre-commit hooks?
-   Y/n)
-🎤 Enable Docker?
-   Y/n)
-
-
-Copying from template version 0.0.0.post11.dev0+15688cd
-    create  .
-    create  Makefile
-    create  .pylintrc
-    create  tests
-    create  tests/__init__.py
-    create  tests/conftest.py
-    create  ci
-    create  ci/Dockerfile
-    create  pyproject.toml
-    create  pytype.cfg
-    create  src
-    create  src/pyremoveme
-    create  src/pyremoveme/__init__.py
-    create  src/pyremoveme/service
-    create  src/pyremoveme/service/__init__.py
-    create  src/pyremoveme/domain
-    create  src/pyremoveme/domain/__init__.py
-    create  src/pyremoveme/configurator
-    create  src/pyremoveme/configurator/__init__.py
-    create  src/pyremoveme/configurator/settings
-    create  src/pyremoveme/configurator/settings/base.py
-    create  src/pyremoveme/configurator/settings/__init__.py
-    create  src/pyremoveme/entrypoints
-    create  src/pyremoveme/entrypoints/__init__.py
-    create  src/pyremoveme/entrypoints/main.py
-    create  src/pyremoveme/entrypoints/web
-    create  src/pyremoveme/entrypoints/web/__init__.py
-    create  src/pyremoveme/entrypoints/cli
-    create  src/pyremoveme/entrypoints/cli/__init__.py
-    create  src/pyremoveme/utils
-    create  src/pyremoveme/utils/__init__.py
-    create  src/pyremoveme/utils/common.py
-    create  .gitignore
-    create  README.md
-    create  .pre-commit-config.yaml
+make test-template
 ```
 
-* You will have ready-to-go project structure with all optional dependencies.
+This generates a project in `/tmp`, installs it with `uv`, and runs Ruff, mypy,
+pytest, and `uv build`. The GitHub workflow also exercises the
+`pre_commit_hooks=false` / `docker_integration=false` combination and builds the
+Docker image.
 
-## How to use?
+## License
 
-You need to master the Makefile and make command to fully create advance developer experience.
-
-Let's see what we have?
-
-* First go to the new created project directory:
-
-```console
-cd ~/REPOS/others/py-remove-me
-```
-
-* Install project in production mode:
-
-```console
-make install
-```
-
-* Install project in development mode, especially useful
-
-```console
-make install-dev
-```
-
-* Format, sort the imports and also check the style
-
-```console
-make format
-```
-
-* Run linter for final check
-
-```console
-make lint
-```
-
-* Run tests all non-slow and non-integrated tests
-
-```console
-make test
-```
-
-* Run slow tests
-
-```console
-make test-slow
-```
-
-* Run integration tests
-
-```console
-make test-integration
-```
-
-* Run test coverage
-
-```console
-make test-cov
-```
-
-* Run type check
-
-```console
-make type-check
-```
-
-* Run security check
-
-```console
-make secure
-```
-
-
-# TODO:
-
-* Add GitHub workflows/CI runs.
-* Update Makefile for adding separate test runs. test-slow, test-integration etc.
-* Respectively add pytest marks.
+MIT. See [LICENSE](LICENSE).

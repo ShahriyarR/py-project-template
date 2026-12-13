@@ -1,77 +1,53 @@
-ifdef OS
-	PYTHON ?= .venv/Scripts/python.exe
-	TYPE_CHECK_COMMAND ?= echo Pytype package doesn't support Windows OS
-else
-	PYTHON ?= .venv/bin/python
-	TYPE_CHECK_COMMAND ?= ${PYTHON} -m pytype --config=pytype.cfg src
-endif
+UV ?= uv
 
-SETTINGS_FILENAME = pyproject.toml
+.PHONY: help install sync lock format lint type-check test test-cov test-slow test-integration security build run {% if pre_commit_hooks %}pre-commit {% endif %}clean
 
-PHONY = help install install-dev build format lint type-check secure test test-slow test-integration install-flit enable-pre-commit-hooks run
+help: ## Show this help
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
-help:
-	@echo "--------------- HELP ---------------"
-	@egrep "^# target:" [Mm]akefile | sed -e 's/target://'
-	@echo "------------------------------------"
+install: sync ## Install the project and all development dependencies
 
-# target: To install the project -> make install
-install:
-	${PYTHON} -m flit install --env --deps=production
+sync: ## Create or update .venv from uv.lock
+	$(UV) sync --all-groups
 
-# target: To install the project using symlinks (for development) -> make install-dev
-install-dev:
-	${PYTHON} -m flit install -s --env --deps=develop --symlink
+lock: ## Resolve and write uv.lock
+	$(UV) lock
 
-# target: To install flit -> make install-flit
-install-flit:
-	${PYTHON} -m pip install flit==3.8.0
+format: ## Lint with fixes and format the code
+	$(UV) run ruff check --fix .
+	$(UV) run ruff format .
 
-# target: To enable pre-commit hooks -> make enable-pre-commit-hooks
-enable-pre-commit-hooks:
-	${PYTHON} -m pre_commit install
+lint: ## Check lint and formatting
+	$(UV) run ruff check .
+	$(UV) run ruff format --check .
 
-# target: To build the wheel package -> make build
-build:
-	${PYTHON} -m flit build --format wheel
-	${PYTHON} -m pip install dist/*.whl
-	${PYTHON} -c 'import {{ package_name }}; print({{ package_name }}.__version__)'
+type-check: ## Run mypy
+	$(UV) run mypy
 
-# target: To format code -> make format
-format:
-	${PYTHON} -m isort src tests --force-single-line-imports --settings-file ${SETTINGS_FILENAME}
-	${PYTHON} -m autoflake --remove-all-unused-imports --recursive --remove-unused-variables --in-place src --exclude=__init__.py
-	${PYTHON} -m black src tests --config ${SETTINGS_FILENAME}
-	${PYTHON} -m isort src tests --settings-file ${SETTINGS_FILENAME}
+test: ## Run non-slow, non-integration tests
+	$(UV) run pytest -m "not slow and not integration"
 
-# target: To check linter -> make lint
-lint:
-	${PYTHON} -m flake8 --toml-config ${SETTINGS_FILENAME} --max-complexity 5 --max-cognitive-complexity=5 src
-	${PYTHON} -m black src tests --check --diff --config ${SETTINGS_FILENAME}
-	${PYTHON} -m isort src tests --check --diff --settings-file ${SETTINGS_FILENAME}
+test-cov: ## Run tests with coverage
+	$(UV) run pytest --cov --cov-report=term-missing
 
-# target: To run type checker -> make type-check
-type-check:
-	@$(TYPE_CHECK_COMMAND)
+test-slow: ## Run slow tests
+	$(UV) run pytest -m "slow"
 
-# target: To run all security related commands -> make secure
-secure:
-	${PYTHON} -m bandit -r src --config ${SETTINGS_FILENAME}
-	${PYTHON} -m safety check
-	pip-audit .
+test-integration: ## Run integration tests
+	$(UV) run pytest -m "integration"
 
-# target: To test the project -> make test
-test:
-	${PYTHON} -m pytest -svvv -m "not slow and not integration" tests
+security: ## Run bandit and pip-audit
+	$(UV) run bandit -r src
+	$(UV) run pip-audit
 
-# target: To test running only slow tests -> make test-slow
-test-slow:
-	${PYTHON} -m pytest -svvv -m "slow" tests
+build: ## Build wheel and sdist
+	$(UV) build
 
-# target: To test running only integration tests -> make test-integration
-test-integration:
-	${PYTHON} -m pytest -svvv -m "integration" tests
+run: ## Run the console script
+	$(UV) run {{ project_name }}
 
-# target: To run the project -> make run
-run:
-	${PYTHON} -m src.{{ package_name }}.main
+{% if pre_commit_hooks %}pre-commit: ## Run all pre-commit hooks
+	$(UV) run pre-commit run --all-files
+
+{% endif %}clean: ## Remove local caches and build artifacts
+	rm -rf .venv dist build .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov

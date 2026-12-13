@@ -1,12 +1,31 @@
-FROM python:{{ python_version }}-buster
+# syntax=docker/dockerfile:1
+
+ARG PYTHON_VERSION=3.13
+
+FROM ghcr.io/astral-sh/uv:python${PYTHON_VERSION}-trixie-slim AS builder
+
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_NO_DEV=1
 
 WORKDIR /app
-RUN apt-get update -y && apt-get install make -y
+
+COPY pyproject.toml uv.lock ./
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-install-project --no-dev
 
 COPY . .
-RUN pip install --upgrade pip
-RUN pip install flit==3.8.0
-RUN export PIP_INDEX_URL=$PIP_INDEX_URL
-RUN FLIT_ROOT_INSTALL=1 flit install
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-dev --no-editable
 
-ENTRYPOINT TEST_RUN="TRUE" pytest -s tests
+FROM python:${PYTHON_VERSION}-slim-trixie AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/app/.venv/bin:$PATH"
+
+WORKDIR /app
+
+COPY --from=builder /app/.venv /app/.venv
+
+ENTRYPOINT ["{{ project_name }}"]

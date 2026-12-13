@@ -1,74 +1,118 @@
 [build-system]
-requires = ["flit_core==3.8.0"]
-build-backend = "flit_core.buildapi"
+requires = ["uv_build>=0.13.15,<0.14"]
+build-backend = "uv_build"
 
 [project]
-name = "{{ package_name }}"
+name = "{{ project_name }}"
+version = "{{ version }}"
+description = "{{ description }}"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.13"
 authors = [
     { name = "{{ author_full_name }}", email = "{{ author_email }}" },
 ]
-dynamic = ["version"]
-description = "{{ description }}"
-# Add here the production dependencies
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Typing :: Typed",
+]
 dependencies = []
 
-[project.optional-dependencies]
+[project.scripts]
+{{ project_name }} = "{{ package_name }}.entrypoints.main:main"
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.uv.build-backend]
+module-name = "{{ package_name }}"
+
+[dependency-groups]
 dev = [
-    "black",
-    "isort",
-    "autoflake",
-    "pytype; platform_system != 'Windows'",
-    "flake8",
-    "Flake8-pyproject",
-    "bandit",
-    "flake8-bugbear",
-    "flake8-cognitive-complexity",
-    "pre-commit",
-    "safety",
-    "pip-audit",
+    { include-group = "lint" },
+    { include-group = "test" },
+    { include-group = "typecheck" },
+    { include-group = "security" },
+]
+lint = [
+{% if pre_commit_hooks %}    "pre-commit>=4.7.0",
+{% endif %}    "ruff>=0.17.7",
 ]
 test = [
-    "pytest",
-    "pytest-cov",
-    "pytest-xdist",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.9.0",
+]
+typecheck = [
+    "mypy>=2.4.1",
+]
+security = [
+    "bandit[toml]>=1.9.4",
+    "pip-audit>=2.10.1",
 ]
 
-[tool.isort]
-profile = "black"
-line_length = 140
-py_version = {{ python_version.replace('.', "") }}
-order_by_type = false
-skip = [".gitignore", ".dockerignore"]
-extend_skip = [".md", ".json"]
-skip_glob = ["docs/*"]
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
 
-[tool.flake8]
-max-line-length = 140
-select = ["C", "E", "F", "W", "B", "B9"]
-ignore = ["E203", "E501", "W503", "C812", "E731", "F811"]
-exclude = ["__init__.py"]
+[tool.ruff.lint]
+select = ["C901", "E", "F", "I", "UP", "B", "SIM", "C4", "PIE", "PT", "RUF", "S"]
 
-[tool.black]
-line-length = 140
-target-version = ['py{{ python_version.replace(".", "") }}']
-include = '\.pyi?$'
+[tool.ruff.lint.mccabe]
+max-complexity = 10
 
-[tool.bandit]
-skips = ["B311", "B404"]
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["{{ package_name }}"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unreachable = true
+show_error_codes = true
+show_column_numbers = true
+pretty = true
+mypy_path = "src"
+files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_decorators = false
 
 [tool.pytest.ini_options]
-pythonpath = [
-  "src"
-]
+minversion = "9.0"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
-    "integration: marks tests as integration relatively slow (deselect with '-m \"not integration\"')",
-    "serial",
-]
-addopts = [
-    "--strict-markers",
-    "--strict-config",
-    "-ra",
+    "integration: marks tests as integration (deselect with '-m \"not integration\"')",
+    "serial: marks tests that must run serially",
 ]
 
-testpaths = "tests"
+[tool.coverage.run]
+branch = true
+source = ["{{ package_name }}"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]
+
+[tool.bandit]
+exclude_dirs = ["tests"]
+skips = ["B311", "B404"]

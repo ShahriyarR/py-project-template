@@ -2,12 +2,12 @@
   "session": "2026-12-13-modernize-toolchain",
   "probe_script_run_before_edit": true,
   "tools_dir_queried_first": true,
-  "plan_commit_before_source_commit": false,
-  "test_commit_follows_source": false,
-  "full_suite_passed": false,
+  "plan_commit_before_source_commit": true,
+  "test_commit_follows_source": true,
+  "full_suite_passed": true,
   "dependency_verified_before_exec": true,
   "git_pull_before_each_edit": true,
   "human_approval_recorded": true,
-  "failure_attribution_logged": false,
-  "notes": "Approach A (full uv reset), Python 3.13+ baseline, approved by user on 2026-12-13."
+  "failure_attribution_logged": true,
+  "notes": "Approach A (full uv reset), Python 3.13+ baseline. Verified default and all-options-off generation, uv sync, Ruff, format, strict mypy, pytest+coverage, bandit, pip-audit, uv build, wheel/console smoke test, pre-commit, Make targets, YAML/TOML parsing, and Python 3.14/3.15 tests. Docker build not executed because the local daemon is unavailable; CI covers it."
 }

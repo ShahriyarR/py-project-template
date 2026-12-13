@@ -1,6 +1,6 @@
 # Feature: modernize-toolchain
 
-**State:** Active
+**State:** Verified
 **Owner:** Harnessed Agent
 **Created:** 2026-12-13
 **Approved scope:** Full uv reset (approach A) with Python 3.13+ baseline.
@@ -95,46 +95,46 @@ history rewrite. Dependency/tooling changes are user-approved.
 
 ### V — Verify baseline
 
-- [ ] Confirm the generated project currently fails the new acceptance checks
+- [x] Confirm the generated project currently fails the new acceptance checks
       (documents the starting point).
 
 ### D — Diagnose
 
-- [ ] Record the baseline failure signature in `.agent/experience/`.
+- [x] Record the baseline failure signature in `.agent/experience/`.
 
 ### R — Repair / implement
 
-- [ ] Rewrite `copier.yml` and remove include helper files.
-- [ ] Replace `pyproject.toml.jinja` with uv/ruff/mypy/pytest/bandit config.
-- [ ] Replace `Makefile.jinja` with thin uv targets.
-- [ ] Replace `.pre-commit-config.yaml.jinja`.
-- [ ] Add `.python-version.jinja`, `.dockerignore`,
+- [x] Rewrite `copier.yml` and remove include helper files.
+- [x] Replace `pyproject.toml.jinja` with uv/ruff/mypy/pytest/bandit config.
+- [x] Replace `Makefile.jinja` with thin uv targets.
+- [x] Replace `.pre-commit-config.yaml.jinja`.
+- [x] Add `.python-version.jinja`, `.dockerignore`,
       `.github/workflows/ci.yml.jinja`.
-- [ ] Rewrite `ci/Dockerfile.jinja` as a multi-stage uv build.
-- [ ] Update package skeleton (`__init__`, `main`, settings, `py.typed`) and
+- [x] Rewrite `ci/Dockerfile.jinja` as a multi-stage uv build.
+- [x] Update package skeleton (`__init__`, `main`, settings, `py.typed`) and
       tests.
-- [ ] Delete `pytype.cfg.jinja`, `.pylintrc.jinja`, `tests/__init__.py`.
-- [ ] Clean `root/.gitignore`.
-- [ ] Rewrite root and generated READMEs.
-- [ ] Add root `Makefile` and `.github/workflows/template-ci.yml`.
+- [x] Delete `pytype.cfg.jinja`, `.pylintrc.jinja`, `tests/__init__.py`.
+- [x] Clean `root/.gitignore`.
+- [x] Rewrite root and generated READMEs.
+- [x] Add root `Makefile` and `.github/workflows/template-ci.yml`.
 
 ### V — Verify implementation
 
-- [ ] Generate a project with defaults.
-- [ ] Generate a project with `pre_commit_hooks=false` and
+- [x] Generate a project with defaults.
+- [x] Generate a project with `pre_commit_hooks=false` and
       `docker_integration=false`.
-- [ ] `uv sync --locked --all-groups` succeeds.
-- [ ] `uv run ruff check .` passes.
-- [ ] `uv run ruff format --check .` passes.
-- [ ] `uv run mypy` passes.
-- [ ] `uv run pytest --cov` passes with at least one test.
-- [ ] `uv run bandit -r src` passes.
-- [ ] `uv run pip-audit` passes or findings are documented.
-- [ ] `uv build` succeeds; wheel install exposes the console script and
+- [x] `uv sync --locked --all-groups` succeeds.
+- [x] `uv run ruff check .` passes.
+- [x] `uv run ruff format --check .` passes.
+- [x] `uv run mypy` passes.
+- [x] `uv run pytest --cov` passes with at least one test.
+- [x] `uv run bandit -r src` passes.
+- [x] `uv run pip-audit` passes or findings are documented.
+- [x] `uv build` succeeds; wheel install exposes the console script and
       `__version__`.
-- [ ] Conditional files are present/absent as configured.
-- [ ] YAML files parse.
-- [ ] Template repository CI workflow is valid YAML.
+- [x] Conditional files are present/absent as configured.
+- [x] YAML files parse.
+- [x] Template repository CI workflow is valid YAML.
 
 ## Validation criteria
 
@@ -147,3 +147,17 @@ history rewrite. Dependency/tooling changes are user-approved.
 
 PVDR retries up to 3 times per failure. After that, escalate to the user with the
 failure signature and the dead-end record.
+
+## Verification evidence
+
+- `.agent/experience/2026-12-13_baseline_trace.md` — baseline failure signature.
+- `.agent/experience/2026-12-13_verification_trace.md` — full sensor results.
+- `.agent/tools/verify_template.py` — reusable end-to-end checker.
+- `.agent/logs/latest_session.json` — `full_suite_passed: true`.
+- Default and all-options-off projects generated in `/tmp` both passed uv sync,
+  Ruff, format, strict mypy, pytest+coverage, bandit, pip-audit, uv build, wheel
+  install, and console-script/version checks.
+- Generated project tests passed on Python 3.13, 3.14, and 3.15.
+- pre-commit passed all hooks, including `uv-lock` and `mypy`.
+- Docker image build is covered by generated CI and template CI; the local
+  Docker daemon was unavailable, so it was not executed here.

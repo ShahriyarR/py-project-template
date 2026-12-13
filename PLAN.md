@@ -9,7 +9,7 @@ A feature is `Stale` when a dependency's Write Set invalidates its Read Set.
 
 | Feature | State | Plan |
 | --- | --- | --- |
-| modernize-toolchain | Active | [features/modernize-toolchain/PLAN.md](features/modernize-toolchain/PLAN.md) |
+| modernize-toolchain | Verified | [features/modernize-toolchain/PLAN.md](features/modernize-toolchain/PLAN.md) |
 
 ## Convergence rules
 

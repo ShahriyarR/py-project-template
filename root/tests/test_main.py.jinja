@@ -1,0 +1,17 @@
+import logging
+
+import pytest
+
+from {{ package_name }} import __version__
+from {{ package_name }}.entrypoints.main import main
+
+
+def test_version_is_non_empty() -> None:
+    assert __version__
+
+
+def test_main_logs_version(caplog: pytest.LogCaptureFixture) -> None:
+    with caplog.at_level(logging.INFO):
+        main()
+
+    assert __version__ in caplog.text
